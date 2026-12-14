@@ -97,7 +97,7 @@ export function LifeContent() {
           <article className={`${cardBase} sm:col-span-2 lg:row-span-2`}>
             <div className="relative aspect-4/3 w-full overflow-hidden lg:aspect-auto lg:min-h-80 lg:flex-1">
               <Image
-                src={withBasePath("/images/manali-travel.jpg")}
+                src={withBasePath("/images/manali-travel.webp")}
                 alt="Manali standing outdoors among autumn trees while travelling"
                 fill
                 sizes="(min-width: 1024px) 720px, (min-width: 640px) 90vw, 100vw"

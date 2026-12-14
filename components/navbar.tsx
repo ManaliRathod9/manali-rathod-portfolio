@@ -1,6 +1,6 @@
 "use client"
 
-import { useEffect, useState } from "react"
+import { useEffect, useRef, useState } from "react"
 import Link from "next/link"
 import { usePathname } from "next/navigation"
 import { Menu, FileDown } from "lucide-react"
@@ -45,11 +45,14 @@ function useActiveSection(isHome: boolean) {
 }
 
 export function Navbar() {
-  const pathname = usePathname()
+  const currentPathname = usePathname()
+  const pathname = currentPathname === "/" ? "/" : currentPathname.replace(/\/$/, "")
   const isHome = pathname === "/"
   // Controlled so menu items can stay plain links (not button-role close controls) and still close it.
   const [menuOpen, setMenuOpen] = useState(false)
   const activeId = useActiveSection(isHome)
+  const navRef = useRef<HTMLElement>(null)
+  const [thread, setThread] = useState({ left: 0, width: 0 })
 
   // Off the homepage, section links are cross-page, so they use <Link> (client-side,
   // prefetched) instead of reloading the whole site; on it they stay in-page anchors.
@@ -64,17 +67,38 @@ export function Navbar() {
   const links = [
     section("experience", "Experience"),
     section("projects", "Projects"),
+    { key: "building-next", label: "Building Next", href: "/building-next", route: true, isActive: pathname === "/building-next" },
     section("skills", "Skills"),
     section("about", "About"),
     { key: "life", label: "Life", href: "/life", route: true, isActive: pathname === "/life" },
     section("contact", "Contact"),
   ]
 
+  useEffect(() => {
+    const nav = navRef.current
+    if (!nav) return
+    const update = () => {
+      const activeKey = isHome ? activeId : pathname === "/life" ? "life" : pathname === "/building-next" ? "building-next" : ""
+      const active = nav.querySelector<HTMLElement>(`[data-nav-key="${activeKey}"]`)
+      if (!active) {
+        setThread({ left: 0, width: 0 })
+        return
+      }
+      const navBox = nav.getBoundingClientRect()
+      const box = active.getBoundingClientRect()
+      setThread({ left: box.left - navBox.left, width: box.width })
+    }
+    update()
+    const observer = new ResizeObserver(update)
+    observer.observe(nav)
+    return () => observer.disconnect()
+  }, [activeId, isHome, pathname])
+
   const LogoTag = isHome ? "a" : Link
 
   return (
     <header className="on-dark sticky top-0 z-50 border-b border-platinum/15 bg-[#24170f]/80 backdrop-blur-md">
-      <div className="mx-auto flex h-15 max-w-[1280px] items-center justify-between gap-4 px-5 sm:px-6 lg:px-8">
+      <div className="mx-auto flex h-15 max-w-[1280px] items-center justify-between gap-4 px-5 sm:px-6 lg:h-19 lg:px-8">
         <LogoTag
           href={isHome ? "#top" : "/"}
           aria-label={`${siteConfig.name} - Home`}
@@ -94,26 +118,29 @@ export function Navbar() {
           </span>
         </LogoTag>
 
-        <nav aria-label="Primary" className="hidden items-center gap-0.5 lg:flex">
+        <nav ref={navRef} aria-label="Primary" className="relative hidden h-full items-center gap-0.5 pb-3 lg:flex">
           {links.map((link) => {
             const LinkTag = link.route ? Link : "a"
             return (
               <LinkTag
                 key={link.key}
+                data-nav-key={link.key}
                 href={link.href}
                 aria-current={link.isActive ? "page" : undefined}
                 className={cn(
-                  // A hairline lavender underline marks the active link instead of a filled pill.
-                  "relative rounded-md px-3 py-2 text-[0.875rem] font-medium tracking-wide transition-colors duration-200 after:absolute after:inset-x-3 after:-bottom-px after:h-px after:origin-left after:bg-lavender after:transition-transform after:duration-300",
+                  "relative rounded-md px-2 py-2 text-[0.8125rem] font-medium tracking-wide transition-colors duration-200 xl:px-3 xl:text-[0.875rem]",
                   link.isActive
-                    ? "text-lavender after:scale-x-100"
-                    : "text-platinum/80 after:scale-x-0 hover:text-lavender hover:after:scale-x-100"
+                    ? "text-lavender"
+                    : "text-platinum/80 hover:text-lavender"
                 )}
               >
                 {link.label}
               </LinkTag>
             )
           })}
+          <span aria-hidden="true" className="pointer-events-none absolute right-2 bottom-5 left-2 h-px bg-lavender/25" />
+          <span aria-hidden="true" className="threadline-active pointer-events-none absolute bottom-5 h-px bg-lavender" style={{ left: thread.left, width: thread.width, opacity: thread.width ? 1 : 0 }} />
+          {pathname === "/building-next" && <span aria-hidden="true" className="threadline-curve pointer-events-none absolute bottom-1 text-center" style={{ left: thread.left, width: thread.width }}><svg className="mx-auto h-3 w-full" viewBox="0 0 100 12" preserveAspectRatio="none"><path d="M0 1 Q50 11 100 1" fill="none" stroke="var(--lavender)" strokeWidth="1"/><circle cx="50" cy="8" r="2.2" fill="var(--orange)"/></svg><span className="block text-[8px] leading-none tracking-wide text-platinum/65">still noticing</span></span>}
         </nav>
 
         <div className="hidden items-center gap-2 lg:flex">

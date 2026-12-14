@@ -395,43 +395,6 @@
     background: radial-gradient(closest-side, rgb(230 224 240 / 0.12), rgb(230 224 240 / 0.05) 50%, transparent 100%);
   }
 
-  /*
-   * Hero sculpture. The back and front layers of the chrome orbit drift
-   * together (same animation, same origin: the orbit's centre, which is also
-   * where the phone-size scale-down shrinks toward), so the form stays whole
-   * while the portrait between them stays still.
-   */
-  .chrome-layer {
-    position: absolute;
-    inset: 0;
-    transform-origin: 50% 70%;
-    animation: chrome-drift 22s ease-in-out infinite;
-    will-change: transform;
-  }
-  .chrome-layer > img { display: block; width: 100%; height: 100%; }
-  /* A slow highlight that travels across the metal only (masked to its shape). */
-  .chrome-sheen {
-    position: absolute;
-    inset: 0;
-    overflow: hidden;
-    -webkit-mask-size: 100% 100%;
-    mask-size: 100% 100%;
-    -webkit-mask-repeat: no-repeat;
-    mask-repeat: no-repeat;
-    pointer-events: none;
-  }
-  .chrome-sheen::after {
-    content: "";
-    position: absolute;
-    top: -10%;
-    bottom: -10%;
-    left: -45%;
-    width: 40%;
-    background: linear-gradient(100deg, transparent 0%, rgb(255 255 255 / 0.3) 45%, rgb(230 224 240 / 0.32) 58%, transparent 100%);
-    transform: translateX(0) skewX(-12deg);
-    animation: chrome-sheen 12s cubic-bezier(0.45, 0, 0.2, 1) infinite;
-    mix-blend-mode: overlay;
-  }
   .orb-float { animation: orb-float 13s ease-in-out infinite; will-change: transform; }
 
   /* Flowing data paths and nodes in the backgrounds. */
@@ -525,15 +488,6 @@
   .logo-link:is(:hover, :focus-visible) .logo-data-point { animation: signature-point 650ms ease both; }
   .logo-link:is(:hover, :focus-visible) .logo-r { filter: brightness(1.14) saturate(1.1); }
 
-  /* The portrait reveals with a soft upward wipe once, on load. */
-  .portrait-reveal { animation: portrait-reveal 900ms cubic-bezier(0.22, 1, 0.36, 1) 250ms both; }
-  /* A few pixels of pointer parallax between the layers (fine pointers only). */
-  .parallax-near, .parallax-far { transition: translate 500ms cubic-bezier(0.22, 1, 0.36, 1); }
-  @media (hover: hover) and (pointer: fine) {
-    .parallax-near { translate: calc(var(--portrait-x, 0px) * -1) calc(var(--portrait-y, 0px) * -1); }
-    .parallax-far { translate: var(--portrait-x, 0px) var(--portrait-y, 0px); }
-  }
-
   /* Lavender reflection that sweeps across a project image on hover. */
   .shine::after {
     content: "";
@@ -608,15 +562,6 @@
   0%, 100% { opacity: 0.82; transform: scale(0.97); }
   50%      { opacity: 1; transform: scale(1.03); }
 }
-@keyframes chrome-drift {
-  0%, 100% { transform: translate3d(0, 0, 0) rotate(0deg); }
-  35%      { transform: translate3d(-4px, -11px, 0) rotate(-1.4deg); }
-  70%      { transform: translate3d(5px, 4px, 0) rotate(0.9deg); }
-}
-@keyframes chrome-sheen {
-  0%       { transform: translateX(0) skewX(-12deg); }
-  38%, 100% { transform: translateX(380%) skewX(-12deg); }
-}
 @keyframes orb-float {
   0%, 100% { transform: translate3d(0, 0, 0); }
   50%      { transform: translate3d(-6px, -14px, 0); }
@@ -625,10 +570,6 @@
 @keyframes node-breathe {
   0%, 100% { opacity: 0.45; transform: scale(1); }
   50%      { opacity: 1; transform: scale(1.35); }
-}
-@keyframes portrait-reveal {
-  from { opacity: 0; clip-path: inset(18% 0 0 0); transform: translateY(14px); }
-  to   { opacity: 1; clip-path: inset(0 0 0 0); transform: translateY(0); }
 }
 @keyframes scroll-bob {
   0%, 100% { transform: translateY(0); opacity: 0.55; }
@@ -728,7 +669,7 @@
 }
 
 /*
- * Scroll reveal — progressive enhancement only.
+ * Scroll reveal - progressive enhancement only.
  * The server-rendered HTML has no opacity rules at all; the hiding styles
  * apply only after an inline script adds `js-reveal` to <html>, and that
  * script bails out entirely when IntersectionObserver is missing or the
@@ -795,7 +736,6 @@ select:focus-visible,
     transform: none !important;
   }
   .tilt { transform: none !important; }
-  .parallax-near, .parallax-far { translate: none !important; }
   /*
    * The badges stop moving but stay in their single row. The ribbon scrolls sideways
    * instead (swipe or trackpad), so every badge stays reachable without wrapping.
@@ -810,4 +750,85 @@ select:focus-visible,
   .marquee-track > ul { flex-wrap: wrap; justify-content: center; row-gap: 0.75rem; padding-inline: 1.25rem; }
   .marquee-track > ul[aria-hidden="true"],
   .marquee > span[aria-hidden="true"] { display: none; }
+}
+
+/* Layered editorial portrait. All pointer motion stays on compositor transforms. */
+.hero-art { isolation: isolate; }
+.hero-art-type {
+  position: absolute; z-index: 0; top: 10%; left: -6%;
+  width: max-content; color: var(--platinum); opacity: .11;
+  font-family: var(--font-heading), sans-serif; font-size: clamp(3rem, 6vw, 6.5rem);
+  font-weight: 800; letter-spacing: -.06em; white-space: nowrap;
+}
+.hero-panel {
+  position: absolute; inset: 8% 9% 7%; z-index: 1;
+  border: 1px solid rgb(224 207 241 / .4);
+  border-radius: 2rem; background: rgb(204 180 229 / .18);
+  backdrop-filter: blur(2px); pointer-events: none;
+}
+.hero-panel-back { transform: translate(-20px, 10px) rotate(-5deg); box-shadow: 0 20px 50px rgb(19 11 26 / .1); }
+.hero-panel-front { transform: translate(20px, -11px) rotate(4deg); background: rgb(210 189 233 / .2); }
+.hero-panel-third { transform: translate(8px, 18px) rotate(1.5deg); background: rgb(208 186 229 / .1); }
+.hero-art-lines { z-index: 2; }
+.hero-portrait { aspect-ratio: 4 / 5; }
+.hero-portrait img { height: 100%; }
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .hero-parallax-back { translate: calc(var(--hero-x, 0px) * 3) calc(var(--hero-y, 0px) * 3); }
+  .hero-panel-back { translate: calc(var(--hero-x, 0px) * 6) calc(var(--hero-y, 0px) * 6); }
+  .hero-panel-front, .hero-panel-third { translate: calc(var(--hero-x, 0px) * 8) calc(var(--hero-y, 0px) * 8); }
+  .hero-parallax-front { translate: calc(var(--hero-x, 0px) * 4) calc(var(--hero-y, 0px) * 4); }
+  .hero-parallax-back, .hero-parallax-mid, .hero-parallax-front { transition: translate 650ms cubic-bezier(.22,1,.36,1); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hero-parallax-back, .hero-parallax-mid, .hero-parallax-front { translate: none !important; }
+}
+.hero-role-track { animation-duration: 62s; }
+.threadline-active, .threadline-curve { transition: left 450ms cubic-bezier(.22,1,.36,1), width 450ms cubic-bezier(.22,1,.36,1), opacity 300ms ease; }
+
+/* Building Next: questions move toward a quiet focus line, then drift away. */
+.building-next-page { min-height: calc(100svh - 4.75rem); }
+.gravity-focus {
+  background: linear-gradient(to bottom, transparent, rgb(215 190 239 / .35) 18%, rgb(215 190 239 / .7) 50%, rgb(215 190 239 / .35) 82%, transparent);
+  box-shadow: 0 0 24px 9px rgb(210 180 240 / .11);
+}
+.question-ribbon { width: 82%; animation: question-drift var(--ribbon-duration) ease-in-out var(--ribbon-delay) infinite; }
+.question-ribbon:nth-child(even) { animation-direction: reverse; }
+.question-ribbon:nth-child(1), .question-ribbon:nth-child(5) { width: 76%; }
+.question-ribbon:nth-child(3) { width: 86%; }
+.question-ribbon-surface::before {
+  content: ""; position: absolute; inset: 0; pointer-events: none; opacity: 0;
+  background: radial-gradient(ellipse at 65% 50%, rgb(215 190 239 / .13), transparent 65%);
+  animation: question-surface var(--ribbon-duration) ease-in-out var(--ribbon-delay) infinite;
+}
+.question-ribbon:nth-child(even) .question-ribbon-surface::before,
+.question-ribbon:nth-child(even) .question-observation { animation-direction: reverse; }
+.question-ribbon-surface > * { position: relative; }
+.question-observation { opacity: .88; animation: question-observe var(--ribbon-duration) ease-in-out var(--ribbon-delay) infinite; }
+.question-ribbon:hover, .question-ribbon:focus-within, .question-ribbon.is-open,
+.question-ribbon:hover .question-ribbon-surface::before, .question-ribbon:focus-within .question-ribbon-surface::before, .question-ribbon.is-open .question-ribbon-surface::before,
+.question-ribbon:hover .question-observation, .question-ribbon:focus-within .question-observation, .question-ribbon.is-open .question-observation { animation-play-state: paused; }
+.question-ribbon:hover .question-observation, .question-ribbon:focus-within .question-observation, .question-ribbon.is-open .question-observation { animation: none; opacity: 1; }
+.question-ribbon:hover .question-ribbon-surface, .question-ribbon:focus-within .question-ribbon-surface, .question-ribbon.is-open .question-ribbon-surface { border-color: rgb(215 190 239 / .45); background: rgb(215 190 239 / .09); }
+.learning-marker { transform: translate(-50%, calc(var(--learning-progress, 0) * 20.5rem)); transition: transform 250ms ease-out; }
+@keyframes question-drift {
+  0%, 100% { transform: translate3d(0,0,0) scale(.985); opacity: .88; }
+  42%, 58% { transform: translate3d(15%,0,0) scale(1.015); opacity: 1; }
+}
+@keyframes question-surface {
+  0%, 100% { opacity: 0; }
+  42%, 58% { opacity: 1; }
+}
+@keyframes question-observe {
+  0%, 32%, 68%, 100% { opacity: .88; }
+  42%, 58% { opacity: 1; }
+}
+@media (max-width: 1023px) {
+  .question-ribbon, .question-ribbon:nth-child(1), .question-ribbon:nth-child(3), .question-ribbon:nth-child(5) { width: 100%; animation: none; opacity: 1; transform: none; }
+  .question-ribbon-surface::before, .question-observation { animation: none; }
+  .question-observation { opacity: .85; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .question-ribbon, .question-observation { animation: none !important; transform: none !important; opacity: 1 !important; }
+  .question-ribbon-surface::before { animation: none !important; opacity: 0 !important; }
+  .learning-marker { transition: none !important; }
 }

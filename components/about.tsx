@@ -2,7 +2,6 @@ import Link from "next/link"
 import { ArrowUpRight } from "lucide-react"
 import { SectionHeading } from "@/components/section-heading"
 import { ProfilePhoto } from "@/components/profile-photo"
-import { withBasePath } from "@/lib/site"
 
 const paragraphs = [
   "Teaching has made me less attached to my first explanation. If a student doesn't follow it, I need to find the missing step and try again. I think about building tools the same way. The person using one doesn't see the model training or the planning meetings; they see whether it helps them get on with their day.",
@@ -22,17 +21,12 @@ export function About() {
 
         <div className="mt-12 grid gap-12 lg:mt-16 lg:grid-cols-12 lg:items-center lg:gap-16">
           <div data-reveal="left" className="mx-auto w-full max-w-72 lg:col-span-4 lg:mx-0 lg:max-w-none">
-            <div className="group relative">
-              <span aria-hidden className="spotlight absolute -inset-[18%]" />
-              <span aria-hidden className="orb-float absolute -top-6 -right-5 z-10 w-16 sm:w-20">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={withBasePath("/images/hero/chrome-orb-240.webp")} alt="" width={240} height={240} loading="lazy" decoding="async" className="block h-auto w-full" />
-              </span>
-              <div className="relative overflow-hidden rounded-[2rem] bg-metal p-1.5 glow-lavender transition-transform duration-500 ease-out group-hover:-translate-y-1.5">
+            <div className="relative rounded-[2rem] shadow-[0_18px_55px_rgba(206,187,238,.13)]">
+              <div className="relative overflow-hidden rounded-[2rem] border border-platinum/65 bg-metal p-1.5">
                 <ProfilePhoto
                   size={420}
                   className="aspect-4/5 rounded-[1.65rem]"
-                  imageClassName="group-hover:scale-[1.04]"
+                  alt="Manali Rathod in a black blazer and top"
                 />
               </div>
             </div>

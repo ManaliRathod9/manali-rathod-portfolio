@@ -1,6 +1,6 @@
 "use client"
 
-import { useState, type PointerEvent } from "react"
+import { useEffect, useRef, useState, type PointerEvent } from "react"
 import Link from "next/link"
 import { ArrowRight, ArrowUpRight, BrainCircuit, ChevronDown, Database, FileDown, FlaskConical, Handshake, Rocket, Sparkles } from "lucide-react"
 import { Button } from "@/components/ui/button"
@@ -26,12 +26,25 @@ const focusAreas = [
 
 export function Hero() {
   const [lightboxOpen, setLightboxOpen] = useState(false)
+  const frame = useRef<number | null>(null)
+
+  useEffect(() => () => {
+    if (frame.current !== null) cancelAnimationFrame(frame.current)
+  }, [])
+
+  function setPointerPosition(element: HTMLDivElement, x: number, y: number) {
+    if (frame.current !== null) cancelAnimationFrame(frame.current)
+    frame.current = requestAnimationFrame(() => {
+      element.style.setProperty("--hero-x", `${x}px`)
+      element.style.setProperty("--hero-y", `${y}px`)
+      frame.current = null
+    })
+  }
 
   function followPointer(event: PointerEvent<HTMLDivElement>) {
     if (!window.matchMedia("(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)").matches) return
     const bounds = event.currentTarget.getBoundingClientRect()
-    event.currentTarget.style.setProperty("--portrait-x", `${((event.clientX - bounds.left) / bounds.width - 0.5) * 8}px`)
-    event.currentTarget.style.setProperty("--portrait-y", `${((event.clientY - bounds.top) / bounds.height - 0.5) * 8}px`)
+    setPointerPosition(event.currentTarget, ((event.clientX - bounds.left) / bounds.width - 0.5) * 2, ((event.clientY - bounds.top) / bounds.height - 0.5) * 2)
   }
 
   return (
@@ -115,6 +128,12 @@ export function Hero() {
                 </a>
               }
             />
+            <Button
+              variant="secondary"
+              size="lg"
+              nativeButton={false}
+              render={<a href={siteConfig.calendarHref} target="_blank" rel="noopener noreferrer">Book a 15-min chat <ArrowUpRight className="size-4" /></a>}
+            />
           </div>
 
           <div className="anim-enter anim-delay-5 mt-7 flex flex-wrap items-center gap-x-6 gap-y-3 text-[0.9375rem] font-semibold">
@@ -150,8 +169,7 @@ export function Hero() {
           className="relative mx-auto w-full max-w-[25rem] sm:max-w-[32rem] lg:col-span-6 lg:-mr-[10%] lg:ml-[-2%] lg:max-w-none"
           onPointerMove={followPointer}
           onPointerLeave={(event) => {
-            event.currentTarget.style.setProperty("--portrait-x", "0px")
-            event.currentTarget.style.setProperty("--portrait-y", "0px")
+            setPointerPosition(event.currentTarget, 0, 0)
           }}
         >
           <HeroArt onOpenPhoto={() => setLightboxOpen(true)} />

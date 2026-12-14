@@ -41,7 +41,7 @@ const thumbnails: Record<string, ThumbnailConfig> = {
     backdrop: "bg-gradient-to-br from-mint via-sky to-lavender",
   },
   balancebite: {
-    src: "/images/projects/balancebite.png",
+    src: "/images/projects/balancebite.webp",
     alt: "Screenshot of the BalanceBite app home screen showing the 21 day routine tracker interface",
     kind: "photo",
     emoji: "🥗",

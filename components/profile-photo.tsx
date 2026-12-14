@@ -21,8 +21,8 @@ export function ProfilePhoto({
   className,
   imageClassName,
   priority = false,
-  alt = "Manali Rathod",
-  objectPosition = "center 20%",
+  alt = "Manali Rathod in a black blazer and top",
+  objectPosition = "center center",
 }: ProfilePhotoProps) {
   const [errored, setErrored] = useState(false)
 
@@ -39,7 +39,7 @@ export function ProfilePhoto({
         </div>
       ) : (
         <Image
-          src={withBasePath("/images/manali-profile.png")}
+          src={withBasePath("/images/professional-business-portrait.webp")}
           alt={alt}
           fill
           sizes={`${size}px`}

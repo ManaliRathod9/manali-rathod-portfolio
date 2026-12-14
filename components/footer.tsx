@@ -60,6 +60,7 @@ export function Footer() {
           </nav>
 
           <div className="flex items-center gap-2.5">
+            <a href={siteConfig.calendarHref} target="_blank" rel="noopener noreferrer" className="rounded-lg border border-lavender/50 px-3 py-2.5 text-sm font-semibold text-lavender transition-colors hover:bg-lavender/10">Book a 15-min chat</a>
             <a
               href={siteConfig.social.github}
               target="_blank"

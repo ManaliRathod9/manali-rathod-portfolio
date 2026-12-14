@@ -133,6 +133,7 @@ export function Contact() {
                   </a>
                 }
               />
+              <a href={siteConfig.calendarHref} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 rounded-lg border border-platinum/50 px-5 py-3 font-semibold text-ivory transition-colors hover:border-lavender hover:text-lavender">Schedule a conversation <ArrowUpRight className="size-4" /></a>
             </div>
           </div>
 

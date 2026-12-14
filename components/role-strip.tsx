@@ -1,11 +1,11 @@
 /** Roles I'm targeting (not job titles held), shown as a slow horizontal strip under the hero. */
 const roles = [
-  "AI Product Manager",
-  "AI Engineer",
-  "Machine Learning Engineer",
-  "Forward Deployed Engineer",
+  "AI Product",
+  "AI Engineering",
+  "Machine Learning",
+  "Forward Deployed Engineering",
   "AI Research",
-  "AI Data Engineer",
+  "Data Engineering",
 ]
 
 const dotTones = ["bg-metal", "bg-lavender", "bg-orange", "bg-metal", "bg-lavender", "bg-platinum"]

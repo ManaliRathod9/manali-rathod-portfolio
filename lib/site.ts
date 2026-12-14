@@ -18,6 +18,7 @@ export const siteConfig = {
   email: "manali.r@myworkprofiles.com",
   phone: "+1 8126793058",
   resumeHref: withBasePath("/resume/manali-rathod-resume.pdf"),
+  calendarHref: "https://calendar.app.google/JnjenywCs8NqbhEXA",
   social: {
     github: "https://github.com/ManaliRathod9",
     linkedin: "https://www.linkedin.com/in/manali-rathod-1128a5202/",
